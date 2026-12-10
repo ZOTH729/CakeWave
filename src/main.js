@@ -1,129 +1,22 @@
 import { AudioContextManager } from "./audio/audio-context.js";
 import { Piano } from "./instruments/piano/piano.js";
+import { PianoRoll } from "./piano-roll/piano-roll.js";
 
-const status = document.querySelector("#audio-status");
-const voiceCount = document.querySelector("#voice-count");
-const keyboardElement = document.querySelector("#keyboard");
-const contextManager = new AudioContextManager();
-const piano = new Piano(contextManager, count => {
-  voiceCount.textContent = String(count);
-});
-
-const firstMidiNote = 60;
-const keyDefinitions = [
-  { semitone: 0, type: "white", label: "C4", code: "KeyA" },
-  { semitone: 1, type: "black", label: "C♯", code: "KeyW" },
-  { semitone: 2, type: "white", label: "D4", code: "KeyS" },
-  { semitone: 3, type: "black", label: "D♯", code: "KeyE" },
-  { semitone: 4, type: "white", label: "E4", code: "KeyD" },
-  { semitone: 5, type: "white", label: "F4", code: "KeyF" },
-  { semitone: 6, type: "black", label: "F♯", code: "KeyT" },
-  { semitone: 7, type: "white", label: "G4", code: "KeyG" },
-  { semitone: 8, type: "black", label: "G♯", code: "KeyY" },
-  { semitone: 9, type: "white", label: "A4", code: "KeyH" },
-  { semitone: 10, type: "black", label: "A♯", code: "KeyU" },
-  { semitone: 11, type: "white", label: "B4", code: "KeyJ" },
-  { semitone: 12, type: "white", label: "C5", code: "KeyK" }
-];
-
-const activePointers = new Map();
-const activePhysicalKeys = new Set();
-
-function createKeyboard() {
-  const whiteDefinitions = keyDefinitions.filter(def => def.type === "white");
-  const blackDefinitions = keyDefinitions.filter(def => def.type === "black");
-
-  for (const definition of whiteDefinitions) {
-    const key = createKey(definition);
-    keyboardElement.append(key);
-  }
-
-  for (const definition of blackDefinitions) {
-    const key = createKey(definition);
-    const whiteIndex = Math.floor(definition.semitone / 2);
-    key.style.left = `${((whiteIndex + 0.68) / whiteDefinitions.length) * 100}%`;
-    keyboardElement.append(key);
-  }
-}
-
-function createKey(definition) {
-  const key = document.createElement("button");
-  key.type = "button";
-  key.className = `key ${definition.type}`;
-  key.dataset.pitch = String(firstMidiNote + definition.semitone);
-  key.dataset.code = definition.code;
-  key.setAttribute("aria-label", definition.label);
-  const label = document.createElement("span");
-  label.className = "key-label";
-  label.textContent = definition.label;
-  key.append(label);
-  return key;
-}
-
-async function startNote(pitch, keyElement, stillHeld) {
-  try {
-    await piano.noteOn(pitch, 100);
-    if (!stillHeld()) {
-      piano.noteOff(pitch);
-      return;
-    }
-    keyElement?.classList.add("active");
-    status.textContent = "Motor de áudio ativo";
-  } catch (error) {
-    status.textContent = "Falha ao iniciar áudio";
-    console.error(error);
-  }
-}
-
-function stopNote(pitch, keyElement) {
-  piano.noteOff(pitch);
-  keyElement?.classList.remove("active");
-}
-
-keyboardElement.addEventListener("pointerdown", event => {
-  const key = event.target.closest(".key");
-  if (!key) return;
-  event.preventDefault();
-  key.setPointerCapture(event.pointerId);
-  const pitch = Number(key.dataset.pitch);
-  activePointers.set(event.pointerId, { pitch, key });
-  startNote(pitch, key, () => activePointers.has(event.pointerId));
-});
-
-function releasePointer(event) {
-  const active = activePointers.get(event.pointerId);
-  if (!active) return;
-  stopNote(active.pitch, active.key);
-  activePointers.delete(event.pointerId);
-}
-
-keyboardElement.addEventListener("pointerup", releasePointer);
-keyboardElement.addEventListener("pointercancel", releasePointer);
-keyboardElement.addEventListener("lostpointercapture", releasePointer);
-
-const keyByCode = new Map(keyDefinitions.map(def => [def.code, def]));
-window.addEventListener("keydown", event => {
-  if (event.repeat || event.ctrlKey || event.altKey || event.metaKey) return;
-  const definition = keyByCode.get(event.code);
-  if (!definition || activePhysicalKeys.has(event.code)) return;
-  activePhysicalKeys.add(event.code);
-  const key = keyboardElement.querySelector(`[data-code="${event.code}"]`);
-  startNote(firstMidiNote + definition.semitone, key, () => activePhysicalKeys.has(event.code));
-});
-
-window.addEventListener("keyup", event => {
-  const definition = keyByCode.get(event.code);
-  if (!definition || !activePhysicalKeys.has(event.code)) return;
-  activePhysicalKeys.delete(event.code);
-  const key = keyboardElement.querySelector(`[data-code="${event.code}"]`);
-  stopNote(firstMidiNote + definition.semitone, key);
-});
-
-window.addEventListener("blur", () => {
-  activePhysicalKeys.clear();
-  activePointers.clear();
-  piano.releaseAll();
-  keyboardElement.querySelectorAll(".key.active").forEach(key => key.classList.remove("active"));
-});
-
-createKeyboard();
+const status=document.querySelector("#audio-status"), voiceCount=document.querySelector("#voice-count"), keyboard=document.querySelector("#keyboard");
+const manager=new AudioContextManager();
+const piano=new Piano(manager,count=>voiceCount.textContent=String(count));
+const defs=[["C4",0,"white","KeyA"],["C♯",1,"black","KeyW"],["D4",2,"white","KeyS"],["D♯",3,"black","KeyE"],["E4",4,"white","KeyD"],["F4",5,"white","KeyF"],["F♯",6,"black","KeyT"],["G4",7,"white","KeyG"],["G♯",8,"black","KeyY"],["A4",9,"white","KeyH"],["A♯",10,"black","KeyU"],["B4",11,"white","KeyJ"],["C5",12,"white","KeyK"]];
+const pointers=new Map(), physical=new Set();
+function createKey(d){const b=document.createElement("button");b.type="button";b.className="key "+d[2];b.dataset.pitch=String(60+d[1]);b.dataset.code=d[3];const s=document.createElement("span");s.className="key-label";s.textContent=d[0];b.append(s);return b}
+const whites=defs.filter(d=>d[2]==="white");whites.forEach(d=>keyboard.append(createKey(d)));
+defs.filter(d=>d[2]==="black").forEach(d=>{const b=createKey(d);b.style.left=((Math.floor(d[1]/2)+.68)/whites.length*100)+"%";keyboard.append(b)});
+async function on(p,key,held){try{await piano.noteOn(p,100);if(!held()){piano.noteOff(p);return}key?.classList.add("active");status.textContent="Áudio ativo"}catch(e){status.textContent="Falha no áudio";console.error(e)}}
+function off(p,key){piano.noteOff(p);key?.classList.remove("active")}
+keyboard.addEventListener("pointerdown",e=>{const k=e.target.closest(".key");if(!k)return;e.preventDefault();k.setPointerCapture(e.pointerId);const p=+k.dataset.pitch;pointers.set(e.pointerId,{p,k});on(p,k,()=>pointers.has(e.pointerId))});
+function release(e){const a=pointers.get(e.pointerId);if(!a)return;off(a.p,a.k);pointers.delete(e.pointerId)}
+["pointerup","pointercancel","lostpointercapture"].forEach(type=>keyboard.addEventListener(type,release));
+const byCode=new Map(defs.map(d=>[d[3],d]));
+window.addEventListener("keydown",e=>{const d=byCode.get(e.code);if(!d||e.repeat||physical.has(e.code)||e.ctrlKey||e.altKey||e.metaKey)return;physical.add(e.code);on(60+d[1],keyboard.querySelector('[data-code="'+e.code+'"]'),()=>physical.has(e.code))});
+window.addEventListener("keyup",e=>{const d=byCode.get(e.code);if(!d||!physical.has(e.code))return;physical.delete(e.code);off(60+d[1],keyboard.querySelector('[data-code="'+e.code+'"]'))});
+window.addEventListener("blur",()=>{physical.clear();pointers.clear();piano.releaseAll();keyboard.querySelectorAll(".active").forEach(k=>k.classList.remove("active"))});
+new PianoRoll({labels:document.querySelector("#pitch-labels"),ruler:document.querySelector("#bar-ruler"),grid:document.querySelector("#note-grid"),velocity:document.querySelector("#velocity-content"),count:document.querySelector("#note-count"),hint:document.querySelector("#hint"),snap:document.querySelector("#snap"),length:document.querySelector("#note-length"),snapLabel:document.querySelector("#snap-label"),zoomLabel:document.querySelector("#zoom-label"),zoomMeta:document.querySelector("#zoom-meta"),zoomIn:document.querySelector("#zoom-in"),zoomOut:document.querySelector("#zoom-out"),tools:document.querySelectorAll("[data-tool]")});
