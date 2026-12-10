@@ -1,34 +1,34 @@
 export class PianoVoice {
-  constructor({ context, destination, buffer, velocity, releaseSeconds = 0.22, onEnded }) {
+  constructor({ context, destination, buffer, velocity, startTime = context.currentTime, releaseSeconds = 0.22, onEnded }) {
     this.context = context;
     this.source = context.createBufferSource();
     this.gain = context.createGain();
     this.velocity = Math.max(1, Math.min(127, velocity)) / 127;
+    this.startTime = startTime;
     this.releaseSeconds = releaseSeconds;
     this.released = false;
     this.ended = false;
     this.onEnded = onEnded;
 
     this.source.buffer = buffer;
-    this.gain.gain.setValueAtTime(0, context.currentTime);
-    this.gain.gain.linearRampToValueAtTime(this.velocity * 0.82, context.currentTime + 0.008);
+    this.gain.gain.setValueAtTime(0, startTime);
+    this.gain.gain.linearRampToValueAtTime(this.velocity * 0.82, startTime + 0.008);
     this.source.connect(this.gain);
     this.gain.connect(destination);
     this.source.onended = () => this.dispose();
   }
 
-  start(when = this.context.currentTime) {
+  start(when = this.startTime) {
     this.source.start(when);
   }
 
   release(when = this.context.currentTime) {
     if (this.released || this.ended) return;
     this.released = true;
-
-    const now = Math.max(this.context.currentTime, when);
+    const now = Math.max(this.context.currentTime, when, this.startTime + 0.008);
     const gain = this.gain.gain;
     gain.cancelScheduledValues(now);
-    gain.setValueAtTime(Math.max(0.0001, gain.value), now);
+    gain.setValueAtTime(this.velocity * 0.82, now);
     gain.linearRampToValueAtTime(0.0001, now + this.releaseSeconds);
     this.source.stop(now + this.releaseSeconds + 0.015);
   }
