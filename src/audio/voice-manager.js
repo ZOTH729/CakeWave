@@ -11,22 +11,23 @@ export class VoiceManager {
     this.nextId = 1;
   }
 
-  async noteOn(pitch, velocity = 100) {
+  async noteOn(pitch, velocity = 100, when) {
     const context = await this.contextManager.unlock();
+    const startTime = Math.max(context.currentTime, when ?? context.currentTime);
     const buffer = this.getBuffer(pitch, context);
     const id = this.nextId++;
 
     if (this.voices.size >= this.maxVoices) {
       const oldest = this.voices.values().next().value;
-      oldest?.release();
+      oldest?.release(context.currentTime);
     }
 
-    let voice;
-    voice = new PianoVoice({
+    const voice = new PianoVoice({
       context,
       destination: this.contextManager.destination,
       buffer,
       velocity,
+      startTime,
       onEnded: () => {
         this.voices.delete(id);
         this.removeHeldReference(pitch, id);
@@ -38,23 +39,34 @@ export class VoiceManager {
     const held = this.heldByPitch.get(pitch) ?? [];
     held.push(id);
     this.heldByPitch.set(pitch, held);
-    voice.start();
+    voice.start(startTime);
     this.onChange(this.voices.size);
     return id;
   }
 
-  noteOff(pitch) {
+  noteOff(pitch, when) {
     const held = this.heldByPitch.get(pitch);
     if (!held?.length) return;
-
     const id = held.shift();
-    if (held.length === 0) this.heldByPitch.delete(pitch);
-    const voice = this.voices.get(id);
-    voice?.release();
+    if (!held.length) this.heldByPitch.delete(pitch);
+    this.voices.get(id)?.release(when);
+  }
+
+  noteOffById(id, when) {
+    for (const [pitch, held] of this.heldByPitch) {
+      const index = held.indexOf(id);
+      if (index !== -1) {
+        held.splice(index, 1);
+        if (!held.length) this.heldByPitch.delete(pitch);
+        break;
+      }
+    }
+    this.voices.get(id)?.release(when);
   }
 
   releaseAll() {
-    for (const voice of this.voices.values()) voice.release();
+    const now = this.contextManager.context?.currentTime ?? 0;
+    for (const voice of this.voices.values()) voice.release(now);
     this.heldByPitch.clear();
   }
 
