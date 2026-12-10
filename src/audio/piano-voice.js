@@ -25,7 +25,14 @@ export class PianoVoice {
   release(when = this.context.currentTime) {
     if (this.released || this.ended) return;
     this.released = true;
-    const now = Math.max(this.context.currentTime, when, this.startTime + 0.008);
+    const requestedTime = Math.max(this.context.currentTime, when);
+    if (requestedTime < this.startTime) {
+      this.gain.gain.cancelScheduledValues(requestedTime);
+      this.gain.gain.setValueAtTime(0, requestedTime);
+      this.source.stop(requestedTime);
+      return;
+    }
+    const now = Math.max(requestedTime, this.startTime + 0.008);
     const gain = this.gain.gain;
     gain.cancelScheduledValues(now);
     gain.setValueAtTime(this.velocity * 0.82, now);
