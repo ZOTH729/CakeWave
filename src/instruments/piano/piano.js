@@ -20,12 +20,16 @@ export class Piano {
     return this.bufferCache.get(pitch);
   }
 
-  async noteOn(pitch, velocity = 100) {
-    return this.voices.noteOn(pitch, velocity);
+  noteOn(pitch, velocity = 100, when) {
+    return this.voices.noteOn(pitch, velocity, when);
   }
 
-  noteOff(pitch) {
-    this.voices.noteOff(pitch);
+  noteOff(pitch, when) {
+    this.voices.noteOff(pitch, when);
+  }
+
+  noteOffById(id, when) {
+    this.voices.noteOffById(id, when);
   }
 
   releaseAll() {
