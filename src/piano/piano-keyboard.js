@@ -28,7 +28,6 @@ export class PianoKeyboard {
       key.dataset.midi = midi;
       key.setAttribute("aria-label", NAMES[midi % 12] + (Math.floor(midi / 12) - 1));
       if (!black) {
-        key.style.left = (whitePositions.get(midi) * this.whiteWidth()) + "px";
         if (midi % 12 === 0) key.classList.add("root");
       } else {
         const previousWhite = [...whitePositions.keys()].filter(n => n < midi).at(-1);
