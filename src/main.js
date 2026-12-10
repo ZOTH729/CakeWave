@@ -30,26 +30,43 @@ const activePointers = new Map();
 const activePhysicalKeys = new Set();
 
 function createKeyboard() {
-  for (const definition of keyDefinitions) {
-    const key = document.createElement("button");
-    key.type = "button";
-    key.className = `key ${definition.type}`;
-    key.dataset.pitch = String(firstMidiNote + definition.semitone);
-    key.dataset.code = definition.code;
-    key.setAttribute("aria-label", definition.label);
-    if (definition.type === "white" || definition.semitone === 1 || definition.semitone === 3) {
-      const label = document.createElement("span");
-      label.className = "key-label";
-      label.textContent = definition.label;
-      key.append(label);
-    }
+  const whiteDefinitions = keyDefinitions.filter(def => def.type === "white");
+  const blackDefinitions = keyDefinitions.filter(def => def.type === "black");
+
+  for (const definition of whiteDefinitions) {
+    const key = createKey(definition);
+    keyboardElement.append(key);
+  }
+
+  for (const definition of blackDefinitions) {
+    const key = createKey(definition);
+    const whiteIndex = Math.floor(definition.semitone / 2);
+    key.style.left = `${((whiteIndex + 0.68) / whiteDefinitions.length) * 100}%`;
     keyboardElement.append(key);
   }
 }
 
-async function startNote(pitch, keyElement) {
+function createKey(definition) {
+  const key = document.createElement("button");
+  key.type = "button";
+  key.className = `key ${definition.type}`;
+  key.dataset.pitch = String(firstMidiNote + definition.semitone);
+  key.dataset.code = definition.code;
+  key.setAttribute("aria-label", definition.label);
+  const label = document.createElement("span");
+  label.className = "key-label";
+  label.textContent = definition.label;
+  key.append(label);
+  return key;
+}
+
+async function startNote(pitch, keyElement, stillHeld) {
   try {
     await piano.noteOn(pitch, 100);
+    if (!stillHeld()) {
+      piano.noteOff(pitch);
+      return;
+    }
     keyElement?.classList.add("active");
     status.textContent = "Motor de áudio ativo";
   } catch (error) {
@@ -70,7 +87,7 @@ keyboardElement.addEventListener("pointerdown", event => {
   key.setPointerCapture(event.pointerId);
   const pitch = Number(key.dataset.pitch);
   activePointers.set(event.pointerId, { pitch, key });
-  startNote(pitch, key);
+  startNote(pitch, key, () => activePointers.has(event.pointerId));
 });
 
 function releasePointer(event) {
@@ -91,7 +108,7 @@ window.addEventListener("keydown", event => {
   if (!definition || activePhysicalKeys.has(event.code)) return;
   activePhysicalKeys.add(event.code);
   const key = keyboardElement.querySelector(`[data-code="${event.code}"]`);
-  startNote(firstMidiNote + definition.semitone, key);
+  startNote(firstMidiNote + definition.semitone, key, () => activePhysicalKeys.has(event.code));
 });
 
 window.addEventListener("keyup", event => {
