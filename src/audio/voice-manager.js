@@ -66,7 +66,7 @@ export class VoiceManager {
 
   releaseAll() {
     const now = this.contextManager.context?.currentTime ?? 0;
-    for (const voice of this.voices.values()) voice.release(now);
+    for (const voice of this.voices.values()) voice.release(now, true);
     this.heldByPitch.clear();
   }
 
