@@ -10,7 +10,7 @@ Instrumento virtual desenvolvido com HTML, CSS e JavaScript nativo.
 - Mapeamento cromático A–W–S–E–D–F–T–G–Y–H–U–J–K.
 - Z/X alteram a oitava; Espaço aciona sustain.
 - Polifonia com vozes independentes.
-- Controles de volume, velocity, afinação, attack, release e reverb.
+- Controles de volume, velocity, afinação, envelope ADSR (attack, decay, sustain e release) e reverb.
 - Pedais de sustain, soft e sostenuto.
 - Timbres experimentais de piano, guitarra elétrica, violão e baixo.
 

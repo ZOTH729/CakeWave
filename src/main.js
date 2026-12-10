@@ -66,6 +66,8 @@ const controls = {
   velocity: ["velocity-value", value => value, value => audio.set("velocity", Number(value))],
   tuning: ["tuning-value", value => value + " Hz", value => audio.set("tuning", Number(value))],
   attack: ["attack-value", value => value + " ms", value => audio.set("attack", Number(value) / 1000)],
+  decay: ["decay-value", value => value + " ms", value => audio.set("decay", Number(value) / 1000)],
+  "sustain-level": ["sustain-value", value => value + "%", value => audio.set("sustainLevel", Number(value) / 100)],
   release: ["release-value", value => value + " ms", value => audio.set("release", Number(value) / 1000)],
   reverb: ["reverb-value", value => value + "%", value => audio.set("reverb", Number(value) / 100)]
 };

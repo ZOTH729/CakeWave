@@ -7,7 +7,7 @@ export class AudioEngine {
     this.convolver = null;
     this.active = new Map();
     this.nextId = 1;
-    this.settings = { volume: .85, tuning: 440, attack: .012, release: .35, reverb: .18, velocity: 100, soft: false, sustain: false, sostenuto: false };
+    this.settings = { volume: .85, tuning: 440, attack: .012, decay: .18, sustainLevel: .72, release: .35, reverb: .18, velocity: 100, soft: false, sustain: false, sostenuto: false };
     this.sustained = new Set();
     this.captured = new Set();
     this.onVoiceChange = () => {};
@@ -71,7 +71,10 @@ export class AudioEngine {
     const level = Math.max(.001, Math.min(127, velocity) / 127) * .16 * softFactor;
     const attack = this.settings.attack;
     gain.gain.setValueAtTime(.0001, now);
+    const decay = this.settings.decay;
+    const sustainLevel = level * this.settings.sustainLevel;
     gain.gain.linearRampToValueAtTime(level, now + attack);
+    gain.gain.linearRampToValueAtTime(sustainLevel, now + attack + decay);
     filter.type = "lowpass";
     filter.frequency.setValueAtTime(this.settings.soft ? 4200 : 12000, now);
     filter.connect(gain);
@@ -104,7 +107,6 @@ export class AudioEngine {
 
     const voice = { id, midi, gain, filter, nodes, instrument, released: false, sustained: false };
     this.active.set(id, voice);
-    if (this.settings.sostenuto) this.captured.add(id);
     this.onVoiceChange(this.active.size, midi, true);
     return id;
   }
