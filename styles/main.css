@@ -1,0 +1,56 @@
+:root {
+  color-scheme: dark;
+  --bg: #0B0D14;
+  --surface: #191D29;
+  --surface-2: #202536;
+  --line: #292D3A;
+  --text: #E7E7ED;
+  --muted: #8991A5;
+  --yellow: #F2CB45;
+  --purple: #8D43D6;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; min-height: 100vh; background: var(--bg); color: var(--text); font: 14px/1.5 Inter, ui-sans-serif, system-ui, sans-serif; }
+.app { min-height: 100vh; }
+.topbar { height: 68px; display: flex; align-items: center; gap: 13px; padding: 0 28px; border-bottom: 1px solid var(--line); background: #10131D; }
+.logo { width: 38px; height: 38px; object-fit: contain; border-radius: 8px; }
+.brand { display: flex; flex-direction: column; line-height: 1.2; }
+.brand strong { font-size: 15px; letter-spacing: .2px; }
+.brand span, .eyebrow { color: var(--muted); font-size: 9px; font-weight: 700; letter-spacing: 1.35px; }
+.status { margin-left: auto; display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 11px; }
+.status i { width: 7px; height: 7px; border-radius: 50%; background: var(--yellow); box-shadow: 0 0 10px #F2CB4566; }
+.workspace { width: min(1120px, calc(100% - 48px)); margin: 48px auto; }
+.section-heading, .panel-top { display: flex; justify-content: space-between; align-items: center; }
+h1 { margin: 3px 0 0; font-size: 27px; letter-spacing: -.8px; }
+h2 { margin: 3px 0 0; font-size: 16px; }
+.prototype-tag { padding: 5px 9px; border: 1px solid #8D43D655; border-radius: 4px; color: #B98AE5; font-size: 9px; font-weight: 700; letter-spacing: .8px; }
+.instrument-panel { margin-top: 24px; padding: 24px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
+.voice-counter { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 5px; }
+.voice-counter span { color: var(--yellow); font-size: 19px; font-variant-numeric: tabular-nums; }
+.voice-counter small { color: var(--muted); font-size: 8px; letter-spacing: .8px; }
+.description { margin: 19px 0 23px; color: var(--muted); font-size: 12px; }
+.keyboard { position: relative; display: flex; height: 190px; padding: 0 1px; overflow: hidden; border: 1px solid #090B10; border-radius: 5px; background: #080A10; user-select: none; touch-action: none; }
+.key { position: relative; flex: 1 1 0; min-width: 0; border: 1px solid #BFC2CB; border-top: 0; border-radius: 0 0 4px 4px; background: linear-gradient(180deg, #F4F3EF, #D9D9D5); color: #555A65; cursor: pointer; }
+.key.white { z-index: 1; }
+.key.black { z-index: 2; flex: 0 0 2.7%; height: 62%; margin: 0 -1.35%; border: 1px solid #08090D; border-radius: 0 0 3px 3px; background: linear-gradient(90deg, #292D39, #10131B 55%, #252936); color: #B8BDCB; box-shadow: 0 4px 7px #0009; }
+.key.active { background: linear-gradient(180deg, #F2CB45, #D6A91E); border-color: #F2CB45; }
+.key.black.active { background: linear-gradient(90deg, #8D43D6, #54218C); border-color: #B77AE9; }
+.key-label { position: absolute; bottom: 8px; left: 0; right: 0; text-align: center; font-size: 9px; pointer-events: none; }
+.key.black .key-label { bottom: 6px; font-size: 8px; }
+.keyboard-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 13px; margin-top: 14px; color: var(--muted); font-size: 10px; }
+kbd { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: 4px; border: 1px solid #41485A; border-radius: 3px; color: var(--text); font: 10px ui-monospace, monospace; }
+.legend-note { margin-left: auto; }
+.bottom-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+.info-panel { display: flex; flex-direction: column; gap: 3px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 7px; background: #121622; }
+.info-panel strong { margin-top: 4px; font-size: 12px; }
+.info-panel small { color: var(--muted); font-size: 10px; }
+.notice { margin-top: 17px; color: #737D92; font-size: 10px; }
+@media (max-width: 640px) {
+  .topbar { padding: 0 16px; }
+  .workspace { width: calc(100% - 28px); margin: 28px auto; }
+  .instrument-panel { padding: 15px; }
+  .keyboard { height: 155px; }
+  .key.black { flex-basis: 3.4%; margin-left: -1.7%; margin-right: -1.7%; }
+  .bottom-row { grid-template-columns: 1fr; }
+  .legend-note { width: 100%; margin-left: 0; }
+}
