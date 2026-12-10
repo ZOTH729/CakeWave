@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0B0D14">
+  <title>CakeWave</title>
+  <link rel="stylesheet" href="./styles/main.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <img class="logo" src="./Logo%20CakeWave%20com%20Fatia%20Colorida%20(1).png" alt="CakeWave">
+      <div class="brand"><strong>CakeWave</strong><span>PIANO ENGINE · PROTOTYPE 0.1</span></div>
+      <div class="status"><i></i><span id="audio-status">Áudio desligado</span></div>
+    </header>
+
+    <section class="workspace">
+      <div class="section-heading">
+        <div><span class="eyebrow">INSTRUMENTO 01</span><h1>Piano</h1></div>
+        <span class="prototype-tag">MOTOR DE ÁUDIO EM TESTE</span>
+      </div>
+
+      <div class="instrument-panel">
+        <div class="panel-top">
+          <div><span class="eyebrow">VOICE ENGINE</span><h2>Teste de reprodução</h2></div>
+          <div class="voice-counter"><span id="voice-count">0</span><small>VOZES ATIVAS</small></div>
+        </div>
+        <p class="description">Toque nas teclas para testar notas individuais e acordes. Também é possível usar o teclado do computador.</p>
+        <div class="keyboard" id="keyboard" aria-label="Teclado de piano"></div>
+        <div class="keyboard-legend"><span><kbd>A</kbd> C4</span><span><kbd>W</kbd> C♯4</span><span><kbd>S</kbd> D4</span><span><kbd>E</kbd> D♯4</span><span><kbd>D</kbd> E4</span><span class="legend-note">Mapeamento de teste · oitava central</span></div>
+      </div>
+
+      <div class="bottom-row">
+        <div class="info-panel"><span class="eyebrow">SAÍDA</span><strong>Web Audio API</strong><small>AudioContext → Voice Manager → Master Output</small></div>
+        <div class="info-panel"><span class="eyebrow">TIMBRE ATUAL</span><strong>Protótipo sintetizado</strong><small>Substituível por samples licenciados de piano</small></div>
+      </div>
+      <p class="notice">Este primeiro build valida o motor de áudio e o gerenciamento de vozes. O timbre atual é provisório, não é uma gravação de piano real.</p>
+    </section>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
