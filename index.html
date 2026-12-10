@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0d14">
+  <meta name="description" content="CakeWave Virtual Instruments">
+  <title>CakeWave — Virtual Instruments</title>
+  <link rel="stylesheet" href="./styles/main.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand"><img src="./Logo%20CakeWave%20com%20Fatia%20Colorida%20(1).png" alt="CakeWave"></div>
+      <div class="top-status"><span class="status-dot"></span><span id="audio-status">Áudio pronto</span></div>
+    </header>
+
+    <section class="instrument-heading">
+      <div><span class="eyebrow">INSTRUMENTO VIRTUAL</span><h1 id="instrument-title">Grand Piano</h1><p id="instrument-subtitle">Acoustic · 88 keys</p></div>
+      <label class="instrument-select-wrap">INSTRUMENTO
+        <select id="instrument-select">
+          <option value="piano">Grand Piano</option>
+          <option value="guitar">Electric Guitar</option>
+          <option value="acoustic">Acoustic Guitar</option>
+          <option value="bass">Electric Bass</option>
+        </select>
+      </label>
+    </section>
+
+    <section class="control-panel panel">
+      <div class="panel-heading"><div><span class="eyebrow">SOUND DESIGN</span><h2>Instrument Controls</h2></div><span class="engine-label">WEB AUDIO ENGINE</span></div>
+      <div class="control-grid">
+        <label class="control"><span>Volume <output id="volume-value">85%</output></span><input id="volume" type="range" min="0" max="100" value="85"></label>
+        <label class="control"><span>Velocity <output id="velocity-value">100</output></span><input id="velocity" type="range" min="1" max="127" value="100"></label>
+        <label class="control"><span>Tuning <output id="tuning-value">440 Hz</output></span><input id="tuning" type="range" min="430" max="450" value="440"></label>
+        <label class="control"><span>Attack <output id="attack-value">12 ms</output></span><input id="attack" type="range" min="1" max="500" value="12"></label>
+        <label class="control"><span>Release <output id="release-value">350 ms</output></span><input id="release" type="range" min="30" max="2000" value="350"></label>
+        <label class="control"><span>Reverb <output id="reverb-value">18%</output></span><input id="reverb" type="range" min="0" max="70" value="18"></label>
+      </div>
+      <div class="pedals">
+        <button class="pedal" id="sustain" aria-pressed="false"><span class="pedal-indicator"></span>Sustain <kbd>Space</kbd></button>
+        <button class="pedal" id="soft" aria-pressed="false"><span class="pedal-indicator"></span>Soft pedal</button>
+        <button class="pedal" id="sostenuto" aria-pressed="false"><span class="pedal-indicator"></span>Sostenuto</button>
+      </div>
+    </section>
+
+    <section class="keyboard-panel panel">
+      <div class="panel-heading keyboard-heading">
+        <div><span class="eyebrow">88-KEY VIRTUAL KEYBOARD</span><h2>Keyboard</h2></div>
+        <div class="octave-controls"><button id="octave-down" aria-label="Descer oitava">−</button><span id="octave-label">C4 – C5</span><button id="octave-up" aria-label="Subir oitava">+</button></div>
+      </div>
+      <div class="keyboard-legend"><span>A0</span><span>52 white keys · 36 black keys</span><span>C8</span></div>
+      <div class="keyboard-viewport" id="keyboard-viewport"><div class="keyboard" id="keyboard" aria-label="Piano de 88 teclas"></div></div>
+      <div class="keyboard-footer"><span>PC: <kbd>A W S E D F T G Y H U J K</kbd></span><span>Oitava: <kbd>Z</kbd> / <kbd>X</kbd></span><span id="active-note">Nenhuma nota pressionada</span></div>
+    </section>
+
+    <footer class="footer"><span>CAKEWAVE <b>·</b> BY ZOTH</span><span id="voice-count">0 VOICES</span><span>Local audio · No account required</span></footer>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
