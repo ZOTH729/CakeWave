@@ -9,25 +9,16 @@ const instrument = new InstrumentEngine(audio);
 const status = $("#audio-status");
 const voiceCount = $("#voice-count");
 const activeNote = $("#active-note");
+const activeByPitch = new Map();
+
 const keyboard = new PianoKeyboard($("#keyboard"), $("#keyboard-viewport"), {
   onNoteOn: midi => startNote(midi),
   onNoteOff: id => instrument.noteOff(id)
 });
-const heldVisuals = new Map();
 
 function startNote(midi) {
   const velocity = Number($("#velocity").value);
-  const promise = instrument.noteOn(midi, velocity);
-  promise.then(id => {
-    heldVisuals.set(id, midi);
-    keyboard.setActive(midi, true);
-    activeNote.textContent = noteName(midi);
-    status.textContent = "Áudio ativo";
-  }).catch(error => {
-    status.textContent = "Falha no áudio";
-    console.error(error);
-  });
-  return promise;
+  return instrument.noteOn(midi, velocity);
 }
 
 function noteName(midi) {
@@ -35,9 +26,15 @@ function noteName(midi) {
   return names[midi % 12] + (Math.floor(midi / 12) - 1);
 }
 
-audio.onVoiceChange = count => {
+audio.onVoiceChange = (count, midi, started) => {
+  const pitchCount = activeByPitch.get(midi) || 0;
+  const next = started ? pitchCount + 1 : Math.max(0, pitchCount - 1);
+  if (next) activeByPitch.set(midi, next);
+  else activeByPitch.delete(midi);
+  keyboard.setActive(midi, next > 0);
   voiceCount.textContent = count + (count === 1 ? " VOICE" : " VOICES");
-  if (!count) activeNote.textContent = "Nenhuma nota pressionada";
+  activeNote.textContent = activeByPitch.size ? [...activeByPitch.keys()].map(noteName).join(" · ") : "Nenhuma nota pressionada";
+  if (started) status.textContent = "Áudio ativo";
 };
 
 const physical = new KeyboardInput({
@@ -61,8 +58,7 @@ function setPedal(name, enabled) {
   if (name === "sustain") audio.setSustain(enabled);
   if (name === "sostenuto") audio.setSostenuto(enabled);
   if (name === "soft") audio.set("soft", enabled);
-  const button = $("#" + name);
-  button?.setAttribute("aria-pressed", String(enabled));
+  $("#" + name)?.setAttribute("aria-pressed", String(enabled));
 }
 
 const controls = {
@@ -108,5 +104,7 @@ $("#instrument-select").addEventListener("change", event => {
 window.addEventListener("blur", () => {
   audio.releaseAll();
   $("#keyboard").querySelectorAll(".active").forEach(key => key.classList.remove("active"));
+  activeByPitch.clear();
+  activeNote.textContent = "Nenhuma nota pressionada";
 });
 updateOctaveLabel();

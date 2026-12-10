@@ -49,18 +49,25 @@ export class PianoKeyboard {
       const key = event.target.closest(".key");
       if (!key) return;
       event.preventDefault();
-      const midi = Number(key.dataset.midi);
+      const token = {id:null, key, released:false};
+      this.pointerVoices.set(event.pointerId, token);
       key.setPointerCapture(event.pointerId);
-      const id = await this.onNoteOn(midi);
-      this.pointerVoices.set(event.pointerId, {id,key});
-      key.classList.add("active");
+      try {
+        const id = await this.onNoteOn(Number(key.dataset.midi));
+        token.id = id;
+        if (token.released) this.onNoteOff(id);
+      } catch (error) {
+        this.pointerVoices.delete(event.pointerId);
+        console.error(error);
+      }
     });
+
     const release = event => {
-      const held = this.pointerVoices.get(event.pointerId);
-      if (!held) return;
-      this.onNoteOff(held.id);
-      held.key.classList.remove("active");
+      const token = this.pointerVoices.get(event.pointerId);
+      if (!token) return;
       this.pointerVoices.delete(event.pointerId);
+      if (token.id !== null) this.onNoteOff(token.id);
+      else token.released = true;
     };
     ["pointerup","pointercancel","lostpointercapture"].forEach(type => this.element.addEventListener(type, release));
   }
