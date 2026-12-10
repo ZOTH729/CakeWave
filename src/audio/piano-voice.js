@@ -22,8 +22,8 @@ export class PianoVoice {
     this.source.start(when);
   }
 
-  release(when = this.context.currentTime) {
-    if (this.released || this.ended) return;
+  release(when = this.context.currentTime, force = false) {
+    if (this.ended || (this.released && !force)) return;
     this.released = true;
     const requestedTime = Math.max(this.context.currentTime, when);
     if (requestedTime < this.startTime) {
