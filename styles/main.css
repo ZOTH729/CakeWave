@@ -30,9 +30,9 @@ h2 { margin: 3px 0 0; font-size: 16px; }
 .voice-counter small { color: var(--muted); font-size: 8px; letter-spacing: .8px; }
 .description { margin: 19px 0 23px; color: var(--muted); font-size: 12px; }
 .keyboard { position: relative; display: flex; height: 190px; padding: 0 1px; overflow: hidden; border: 1px solid #090B10; border-radius: 5px; background: #080A10; user-select: none; touch-action: none; }
-.key { position: relative; flex: 1 1 0; min-width: 0; border: 1px solid #BFC2CB; border-top: 0; border-radius: 0 0 4px 4px; background: linear-gradient(180deg, #F4F3EF, #D9D9D5); color: #555A65; cursor: pointer; }
-.key.white { z-index: 1; }
-.key.black { z-index: 2; flex: 0 0 2.7%; height: 62%; margin: 0 -1.35%; border: 1px solid #08090D; border-radius: 0 0 3px 3px; background: linear-gradient(90deg, #292D39, #10131B 55%, #252936); color: #B8BDCB; box-shadow: 0 4px 7px #0009; }
+.key { position: relative; min-width: 0; cursor: pointer; }
+.key.white { z-index: 1; flex: 1 1 0; border: 1px solid #BFC2CB; border-top: 0; border-radius: 0 0 4px 4px; background: linear-gradient(180deg, #F4F3EF, #D9D9D5); color: #555A65; }
+.key.black { position: absolute; z-index: 2; top: 0; height: 62%; width: 7.2%; transform: translateX(-50%); border: 1px solid #08090D; border-radius: 0 0 3px 3px; background: linear-gradient(90deg, #292D39, #10131B 55%, #252936); color: #B8BDCB; box-shadow: 0 4px 7px #0009; }
 .key.active { background: linear-gradient(180deg, #F2CB45, #D6A91E); border-color: #F2CB45; }
 .key.black.active { background: linear-gradient(90deg, #8D43D6, #54218C); border-color: #B77AE9; }
 .key-label { position: absolute; bottom: 8px; left: 0; right: 0; text-align: center; font-size: 9px; pointer-events: none; }
@@ -50,7 +50,7 @@ kbd { display: inline-grid; place-items: center; width: 18px; height: 18px; marg
   .workspace { width: calc(100% - 28px); margin: 28px auto; }
   .instrument-panel { padding: 15px; }
   .keyboard { height: 155px; }
-  .key.black { flex-basis: 3.4%; margin-left: -1.7%; margin-right: -1.7%; }
+  .key.black { width: 8%; }
   .bottom-row { grid-template-columns: 1fr; }
   .legend-note { width: 100%; margin-left: 0; }
 }
